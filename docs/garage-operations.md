@@ -145,6 +145,16 @@ in an ESPHome dashboard or rebuilding firmware is a separate operation.
 
 ## Rollout/acceptance checklist
 
+Inert Close now action transport also verified on both iPhones: Traci at
+`19:45:13Z`, StyxUT at `19:45:14Z`; narrow acknowledgment service calls succeeded
+only to mapped device. Thus both test button transports have been observed on
+both iPhones, but actual acknowledgment receipt is pending confirmation.
+Operator has no iPad access and elects to assume its behavior; it is explicitly
+**untested**, not accepted as observed action delivery. All 24 policy/isolated
+HA adapter tests rerun and passed; safety gates remain off/dry run on.
+Production GG2 handler still requires restart and real non-operational-cycle
+acceptance; GGTEST transport tests do not prove operational cancellation/closing.
+
 Per-recipient inert Do not close action transport verified on both iPhones:
 StyxUT `19:24:09Z`, Traci `19:34:23Z`. Both report only action/no device ID.
 Test token mapped each event to its intended recipient, and acknowledgment
