@@ -145,6 +145,17 @@ in an ESPHome dashboard or rebuilding firmware is a separate operation.
 
 ## Rollout/acceptance checklist
 
+Operator physically confirms first supervised South opening fully/normal.
+Single explicit open and moving/fully-open reporting verified; arrival automation,
+closing, beam reporting/reversal and unattended-close consent remain pending.
+
+First separately approved supervised South open issued once via explicit
+cover.open_cover with user present/doorway clear. HA observed motor on/opening
+then motor off/open position 100; Guard created trusted monitoring cycle with
+start `1791749349.693059`, no cancellation/attempt/hold. No close/toggle/retry,
+automatic gate enabling or notification. User physical-opening confirmation
+pending; closing/obstruction safety and actual automation acceptance not proven.
+
 **Current live status after corrected restart:** component loaded, both cycle
 sensors available, no garage setup errors, runtime source hash matches tested
 revision. All controls/gates off/dry run on. South closed/position 0, obstruction
