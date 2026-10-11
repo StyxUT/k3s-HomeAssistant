@@ -145,6 +145,14 @@ in an ESPHome dashboard or rebuilding firmware is a separate operation.
 
 ## Rollout/acceptance checklist
 
+Cancelled-cycle close/reset verified: after separate supervised close approval,
+one explicit command produced closing/motor on then closed/0% motor off. Sensor
+no active cycle, persistent South cycle null: timestamp/cancellation/restart hold
+cleared only after confirmed closed. Gates unchanged off/dry run on, North no
+cycle/inactive. User physical closure confirmation pending for this specific
+close. Live dashboard cancellation/restart/reset sequence now verified; actual
+GG2 warning actions/scheduled-close/arrival and physical reversal remain separate.
+
 **Live cancelled-cycle restart persistence passed:** sensor and HA Store retain
 cancelled true, cycle `24ea3613b5e442a0b5c68e0211fb526d`, start
 `1791750310.992964`; attempted false/deadline null and conservative restart hold
