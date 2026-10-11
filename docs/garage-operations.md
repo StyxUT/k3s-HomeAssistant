@@ -122,13 +122,21 @@ in an ESPHome dashboard or rebuilding firmware is a separate operation.
    exposes cancellation, trusted start, deadline, attempted/hold state.
    Cancellation survives restart and clears only on confirmed closed.
 4. **Close now** is available only on a current warning, for its named door.
-   Action UUIDs encode door, cycle and random warning nonce. Old-cycle, wrong-door,
+   Signed action identifiers encode door, cycle, verb and recipient identity.
+   A current-cycle random nonce signs these fields and is never sent itself.
+   Old-cycle, wrong-door,
    invalid nonce and unknown-source events are rejected. `authenticationRequired`
    requests phone authentication for Close now where supported.
-5. Cancel acknowledgment targets only the requesting existing group device.
-   No service/recipient supplied by an event is accepted. `device_id` must match
-   the preverified group members; missing/changed platform payloads are rejected
-   until verified. This payload field is an **untested Companion assumption**.
+5. Cancel acknowledgment targets only the device bound to the signed action.
+   iPhone validation proved `device_id` is absent: its payload contains only
+   `action`, with an authenticated HA user context. Therefore warnings fan out
+   individually to exactly the existing group members with unique signed tokens,
+   not one shared group token. At setup the mapping must exactly match the group.
+   The handler validates the signature/current cycle/verb/member and requires
+   authenticated user context; no service/recipient from event data is trusted.
+   Tokens are bearer capabilities: do not share notification contents or expose
+   the cycle Store to untrusted users. This change is installed/source-tested
+   but still needs HA restart and live production-handler acceptance.
 6. Per-door tags update/clear warnings on confirmed closed/control changes.
    iOS clear/tag/action behavior must be verified on both iPhones and Styx iPad.
 7. All enable/acceptance helpers boot OFF; dry run boots ON. Review held cycles
@@ -136,6 +144,15 @@ in an ESPHome dashboard or rebuilding firmware is a separate operation.
    or fabricate a start timestamp to force recovery.
 
 ## Rollout/acceptance checklist
+
+StyxUT iPhone Do not close was observed as a real remote action event, containing
+only `action` and authenticated user context, no device ID. This verifies action
+transport on that phone, not a real open-cycle cancellation. Replaced the invalid
+device-ID assumption with cycle/verb/recipient-bound HMAC tokens. Now 24 policy
+tests and isolated installed-HA adapter checks pass; source/runtime files updated,
+running production component still uses old code until restart. Started another
+inert test using unique per-recipient test actions and acknowledgment only to its
+mapped requesting device. No real cycle manipulation or door command.
 
 Corrected notification follow-up: operator confirms normal tap opens Garage
 safety and both action choices were visible. Notification was dismissed before

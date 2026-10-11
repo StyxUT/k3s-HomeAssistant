@@ -15,6 +15,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .engine import Engine, Signals, Timing
+from .actions import action_id, resolve_action
 
 DOMAIN = "garage_guard"
 _LOGGER = logging.getLogger(__name__)
@@ -49,6 +50,12 @@ CONFIG_SCHEMA = vol.Schema({
 
 async def async_setup(hass, config):
     cfg = config[DOMAIN]
+    group = next((n for n in config.get("notify", [])
+                  if n.get("name") == "home_resident_devices" and n.get("platform") == "group"), None)
+    if (not group or sorted("notify." + s["service"] for s in group.get("services", []))
+            != sorted(cfg["residents"].values())):
+        _LOGGER.error("Garage recipient mapping must exactly match home_resident_devices")
+        return False
     for d in cfg["doors"].values():
         if d["installed"] and not all(d.get(k) for k in ["cover", "motor", "obstruction"]):
             _LOGGER.error("Installed door requires verified cover, motor and obstruction entities")
@@ -105,17 +112,15 @@ async def async_setup(hass, config):
     async def action(event):
         if not guard.started:
             return
-        parts = str(event.data.get("action", "")).split(":")
-        if len(parts) != 5 or parts[0] != "GG1":
-            return
-        _, door, cycle, nonce, verb = parts
-        # Current-cycle UUID+nonce are capability tokens; source is restricted
-        # to exactly the pre-existing group devices. Never accept service names
-        # or targets supplied by an event. Missing device_id is rejected.
-        device = event.data.get("device_id")
-        if device not in cfg["residents"] or verb not in ["close", "cancel"]:
+        # iOS verified payload contains only action, not a device_id. Derive
+        # identity from a signed token sent uniquely to that group recipient.
+        if not event.context.user_id:
             return
         async with guard.lock:
+            resolved = resolve_action(str(event.data.get("action", "")), engine.state, cfg["residents"])
+            if resolved is None:
+                return
+            door, cycle, nonce, verb, device = resolved
             if door not in cfg["doors"] or not cfg["doors"][door]["installed"]:
                 return
             effects = engine.action(door, cycle, nonce, verb, guard.signals(door), guard.now())
@@ -315,12 +320,16 @@ class Guard:
                     await self.notify(door, f"{d['label']} garage door has been open for more than 30 minutes.",
                                       {"tag": "garage-" + door + "-alert"})
                 elif kind == "warning":
-                    prefix = f"GG1:{door}:{effect['cycle']}:{effect['nonce']}:"
-                    await self.notify(door, f"{d['label']} garage door will be closed by Home Assistant in 15 minutes.",
-                        {"tag": "garage-" + door + "-warning", "actions": [
-                            {"action": prefix + "close", "title": "Close now", "authenticationRequired": True},
-                            {"action": prefix + "cancel", "title": "Do not close"},
-                        ]})
+                    # Exact pre-existing group members, unique signed actions
+                    # per device. Do not include the underlying nonce itself.
+                    for device, recipient in self.cfg["residents"].items():
+                        await self.notify(door, f"{d['label']} garage door will be closed by Home Assistant in 15 minutes.",
+                            {"tag": "garage-" + door + "-warning", "actions": [
+                                {"action": action_id(door, effect["cycle"], effect["nonce"], "close", device),
+                                 "title": "Close now", "authenticationRequired": True},
+                                {"action": action_id(door, effect["cycle"], effect["nonce"], "cancel", device),
+                                 "title": "Do not close"},
+                            ]}, recipient=recipient)
                 elif kind == "clear":
                     await self.notify(door, "clear_notification", {"tag": "garage-" + door + "-warning"})
                     await self.notify(door, "clear_notification", {"tag": "garage-" + door + "-alert"})

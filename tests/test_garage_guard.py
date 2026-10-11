@@ -10,6 +10,9 @@ module = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = module
 spec.loader.exec_module(module)
 Engine, Signals, Timing = module.Engine, module.Signals, module.Timing
+action_spec = importlib.util.spec_from_file_location("garage_actions", Path(__file__).parents[1] / "config/custom_components/garage_guard/actions.py")
+actions = importlib.util.module_from_spec(action_spec)
+action_spec.loader.exec_module(actions)
 
 
 class GaragePolicyTests(unittest.TestCase):
@@ -204,6 +207,20 @@ class GaragePolicyTests(unittest.TestCase):
         self.s.dry_run = False
         self.s.unattended = False
         self.assertFalse(any(x["kind"] in ["close", "warning"] for x in self.e.tick("south", self.s, 11000)))
+
+    def test_signed_recipient_action_without_device_payload(self):
+        c = self.warning()
+        residents = {"iphone": "notify.iphone", "ipad": "notify.ipad"}
+        token = actions.action_id("south", c["id"], c["action_nonce"], "cancel", "iphone")
+        resolved = actions.resolve_action(token, self.e.state, residents)
+        self.assertEqual(resolved[-1], "iphone")
+        self.assertEqual(resolved[3], "cancel")
+        for altered in [token.replace("iphone", "ipad"), token.replace("cancel", "close"),
+                        token.replace("south", "north"), token[:-1] + ("0" if token[-1] != "0" else "1")]:
+            self.assertIsNone(actions.resolve_action(altered, self.e.state, residents))
+        self.e.cover_event("south", "closing", "closed", 8000)
+        self.e.cover_event("south", "opening", "open", 8001)
+        self.assertIsNone(actions.resolve_action(token, self.e.state, residents))
 
 
 if __name__ == "__main__":

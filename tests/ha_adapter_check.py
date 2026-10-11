@@ -96,14 +96,16 @@ async def main():
         await guard.effects([{**effect, "cycle": "old-cycle"}])
         await guard.effects([{**effect, "door": "north"}])
         assert not calls
-        # Both warning buttons go ONLY through the existing group service.
+        # Warning buttons go ONLY to exact existing group members, uniquely.
         await guard.effects([{"door": "south", "kind": "warning", "cycle": c["id"], "nonce": "test"}])
         domain, service, payload = calls[-1]
-        assert (domain, service) == ("notify", "home_resident_devices")
+        assert domain == "notify"
+        assert {"notify." + c[1] for c in calls} == set(cfg["residents"].values())
+        assert len(calls) == len(cfg["residents"])
         assert len(payload["data"]["actions"]) == 2
         assert payload["data"]["url"] == "/garage-safety/garage"
         assert payload["data"]["clickAction"] == "/garage-safety/garage"
-        assert all(a["action"].startswith("GG1:south:" + c["id"]) for a in payload["data"]["actions"])
+        assert all(a["action"].startswith("GG2:south:" + c["id"]) for a in payload["data"]["actions"])
         calls.clear()
         await guard.effects([{"door": "south", "kind": "ack", "message": "test",
                               "recipient": "notify.unapproved_phone"}])
