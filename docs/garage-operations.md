@@ -145,6 +145,12 @@ in an ESPHome dashboard or rebuilding firmware is a separate operation.
 
 ## Rollout/acceptance checklist
 
+Stationary photoelectric reporting verified with South fully open/motor off:
+operator blocks beam → obstruction on (`20:11:23Z`); removes object → obstruction
+off (`20:18:41Z`). No movement/close commanded during either check. Validates
+live polarity/reporting only, not physical reversal during motion, all doorway
+occupancy or complete automated close acceptance. Supervised close remains pending.
+
 Operator physically confirms first supervised South opening fully/normal.
 Single explicit open and moving/fully-open reporting verified; arrival automation,
 closing, beam reporting/reversal and unattended-close consent remain pending.
