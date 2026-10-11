@@ -145,6 +145,21 @@ in an ESPHome dashboard or rebuilding firmware is a separate operation.
 
 ## Rollout/acceptance checklist
 
+Operator confirms South's first supervised close fully/normal. Basic approved
+explicit opening/closing, stationary beam polarity/reporting and closed-cycle
+reset now observed and accepted. All automatic gates remain off/dry run on;
+South no active cycle/pending arrival; North inactive. Still pending live real-
+cycle actionable cancellation/restart persistence, accelerated scheduled alert/
+warning/close, qualified real arrival, physical reversal/failed-close and explicit
+unattended-close consent. No next door command authorized by simple confirmation.
+
+First separately approved supervised South close issued exactly once after
+fresh fully-open/obstruction-clear/motor-stopped checks. HA observed closing,
+motor running then closed/position 0 and motor stopped. Guard cleared the open
+cycle/start/cancellation/attempt bookkeeping. User physical confirmation pending.
+No retry/toggle/automatic enable or obstruction test during motion; scheduled
+and actionable closing/reversal/unattended safety acceptance remain separate.
+
 Stationary photoelectric reporting verified with South fully open/motor off:
 operator blocks beam → obstruction on (`20:11:23Z`); removes object → obstruction
 off (`20:18:41Z`). No movement/close commanded during either check. Validates
