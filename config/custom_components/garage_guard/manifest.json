@@ -1,0 +1,9 @@
+{
+  "domain": "garage_guard",
+  "name": "Garage Guard",
+  "version": "1.0.0",
+  "documentation": "https://www.home-assistant.io/integrations/esphome/",
+  "dependencies": ["input_boolean", "sensor"],
+  "codeowners": [],
+  "iot_class": "local_push"
+}

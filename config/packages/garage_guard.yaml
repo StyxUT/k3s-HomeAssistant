@@ -1,0 +1,92 @@
+# Automatic functions and outgoing notifications default OFF at every HA boot.
+# Cancellation and open-cycle timing are saved by Garage Guard through HA Store.
+input_boolean:
+  garage_guard_commands_enabled:
+    name: Garage physical commands accepted
+    initial: false
+    icon: mdi:shield-lock
+  garage_guard_notifications_enabled:
+    name: Garage resident notifications accepted
+    initial: false
+    icon: mdi:bell-check
+  garage_guard_unattended_accepted:
+    name: Garage unattended closing accepted
+    initial: false
+    icon: mdi:shield-check
+  garage_guard_dry_run:
+    name: Garage dry run (no doors or resident notifications)
+    initial: true
+    icon: mdi:test-tube
+  garage_south_auto_open:
+    name: South arrival auto-open
+    initial: false
+  garage_south_auto_close:
+    name: South timed auto-close
+    initial: false
+  garage_north_auto_open:
+    name: North arrival auto-open (not installed)
+    initial: false
+  garage_north_auto_close:
+    name: North timed auto-close (not installed)
+    initial: false
+
+garage_guard:
+  controller_entry: be8e113f583818d722e6554e76ac8003
+  controller_url: https://unifi.styxut.net
+  controller_site: default
+  vehicle_max_age: 60
+  phone_max_age: 900
+  phone_max_accuracy: 100
+  timing:
+    arrival: 180
+    away: 300
+    lockout: 600
+    alert: 1800
+    warning: 6300
+    close: 7200
+    grace: 900
+    close_result: 90
+  residents:
+    # Existing home_resident_devices membership; never expand via event data.
+    c08a443fb4bea1dd1839269ae4e884f0: notify.mobile_app_styx_iphone_17
+    68bf32e9bb031c77de523155b24fe1fe: notify.mobile_app_styx_ipad
+    4d38fde065ac83a29f304b3500899721: notify.mobile_app_traci_iphone_17
+  doors:
+    south:
+      label: South
+      installed: true
+      cover: cover.garage_ratgdov2_5i_16308a_garage_south_door
+      obstruction: binary_sensor.garage_ratgdov2_5i_16308a_garage_south_obstruction
+      motor: binary_sensor.garage_ratgdov2_5i_16308a_garage_south_motor
+      person: person.styxut
+      phone: device_tracker.styx_iphone_17
+      vehicle: device_tracker.tesla_model_3
+      vehicle_mac: 4c:fc:aa:62:c9:85
+      vehicle_ssid: Styx 2.4 GHz n IoT
+      auto_open: input_boolean.garage_south_auto_open
+      auto_close: input_boolean.garage_south_auto_close
+    north:
+      label: North
+      installed: false
+      # No guessed cover or safety entities. These must be discovered later.
+      person: person.traci
+      phone: device_tracker.fairysaurus17
+      vehicle: device_tracker.tesla_model_y
+      vehicle_mac: 4c:fc:aa:3f:f4:b9
+      vehicle_ssid: Styx 2.4 GHz n IoT
+      auto_open: input_boolean.garage_north_auto_open
+      auto_close: input_boolean.garage_north_auto_close
+
+script:
+  garage_south_cancel_cycle:
+    alias: South - Do not close this cycle
+    sequence:
+      - action: garage_guard.cancel_cycle
+        data:
+          door: south
+  garage_north_cancel_cycle:
+    alias: North - Do not close this cycle (staged)
+    sequence:
+      - action: garage_guard.cancel_cycle
+        data:
+          door: north

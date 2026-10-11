@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.storage/
+secrets.yaml
+*.db*
+*.log*
+.garage-prechange-*/
+.garage-install-*/

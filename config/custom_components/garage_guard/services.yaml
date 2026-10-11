@@ -1,0 +1,11 @@
+cancel_cycle:
+  name: Cancel this open cycle
+  description: Cancel automatic closing until the named door is next confirmed closed. Also discard its pending arrival attempt.
+  fields:
+    door:
+      required: true
+      selector:
+        select:
+          options:
+            - south
+            - north

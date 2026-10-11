@@ -1,0 +1,216 @@
+# Garage discovery and operations — 2026-10-11
+
+## Verified discovery
+
+| Item | Live evidence |
+|---|---|
+| HA | 2026.8.3; Ready host-networked worker-04 `.60.224`; `/config` on existing Synology-backed PVC |
+| Source/workflow | `arch.home:/var/Projects/k3s-HomeAssistant`; packages already included; supported REST/config-flow/WebSocket workflows, normal YAML files, no live `.storage` editing |
+| South cover | `cover.garage_ratgdov2_5i_16308a_garage_south_door`; closed, position 0; supported features 15 |
+| South obstruction | `binary_sensor.garage_ratgdov2_5i_16308a_garage_south_obstruction`; `off` observed; device class `problem` |
+| South motor | `binary_sensor.garage_ratgdov2_5i_16308a_garage_south_motor`; `off` observed; device class `running` |
+| Other RatGDO data | Motion, button, dry-contact open/close/light, light, remote lock, openings, paired devices; firmware 2026.9.1; opening/closing-duration numbers unknown |
+| Styx person | `person.styxut`; trackers: `device_tracker.styx_ipad`, `device_tracker.styx_iphone_17`, `device_tracker.apple_watch`; current source iPhone |
+| Traci person | `person.traci`; trackers: `device_tracker.fairysaurus17`, `device_tracker.traci_iphone_17_apple_watch`; current source iPhone |
+| Arrival phones | `device_tracker.styx_iphone_17`, `device_tracker.fairysaurus17`; mobile_app GPS; observed accuracy about 4m/16m; watches unknown, excluded |
+| Model 3 | `device_tracker.tesla_model_3`; UniFi identity `default-4c:fc:aa:62:c9:85`; reservation and tracker `.107.90`; controller wireless station list confirms matching MAC/AP/IoT SSID |
+| Model Y | `device_tracker.tesla_model_y`; UniFi identity `default-4c:fc:aa:3f:f4:b9`; controller known-client record confirms MAC/hostname; currently not associated; `.107.91` DNS verified, reservation not found |
+| UniFi | Existing entry `be8e113f583818d722e6554e76ac8003`, loaded; `unifi.styxut.net`; existing HAProxy TCP/443 path; no new Tesla-facing firewall pass |
+| Notifications | `notify.home_resident_devices`: `mobile_app_styx_iphone_17`, `mobile_app_styx_ipad`, `mobile_app_traci_iphone_17`; preserve exactly this membership |
+| Existing garage behavior | Wemo `switch.garage_door`, automation `garage_door_delayed_off`: switch-off after 2h; no RatGDO cover reference. Preserved unchanged. Physical meaning of this switch has not been reverified. Existing Home Area arrival notifications also preserved |
+| DNS | South `.104.50`, Model 3 `.107.90`, Model Y `.107.91` resolve from HA runtime; North unresolved/not installed |
+| South firewall | Loaded tracker `1791171873`, `.60.224` → `.104.50` TCP/6053, Automation ingress, logged, before deny; packet counters and active state verified |
+
+### Integration preparation completed
+
+South ESPHome host changed to `ratgdo-south.home` using its supported reconfigure
+flow, preserving existing identity/key/entity IDs. Readback confirms hostname.
+Both pre-existing Tesla tracker entities were enabled through the HA entity
+registry WebSocket API and the UniFi entry reloaded; Model 3 then reported home
+with MAC/AP/SSID/IP and Model Y not_home. No controller settings changed.
+
+UniFi's built-in tracker is **not an instantaneous association sensor**: installed
+code uses wireless connection/roam/disconnection events, `last_seen`, and a
+default 300-second heartbeat timeout. Disconnection can remain home for that
+timeout; controller data refresh can extend it. Startup recalculates presence
+from controller last_seen; integration recovery is not a physical arrival.
+
+Garage Guard therefore additionally queries the controller's current `/stat/sta`
+wireless station list every 15s with verified TLS, the existing integration
+credential, matching MAC/AP/SSID, last_seen ≤60s, and a sample ≤30s old. It fails
+closed on API, authentication, TLS or controller availability failures. The
+built-in Tesla tracker must also be home. The API station list can itself lag;
+this is bounded controller-reported presence, not a guarantee of radio activity
+at the exact instant. No ping, DNS presence, direct Tesla API, mDNS or internet
+exception is used. Restart recovery was observed for the enabled integration;
+real departure/reconnection latency still needs supervised observation.
+
+TLS-verified login to `https://unifi.styxut.net` succeeds. Explicit
+`https://unifi.styxut.net:443` sends a port-qualified Host rejected by the private
+proxy's exact hostname ACL (503). Guard deliberately uses the no-port URL.
+Legacy UniFi integration still has `verify_ssl: false`; Guard does not inherit
+that weakness. Repairing the existing integration TLS option was not needed
+for Guard and has not been performed.
+
+No original ESPHome YAML was extracted, and none is required. Adopting a device
+in an ESPHome dashboard or rebuilding firmware is a separate operation.
+
+## Policy and limitations
+
+- A real phone transition from an observed valid away state to home is the only
+  opening initiator. Unknown/unavailable → home, Wi-Fi reconnect, person-only
+  transitions, HA startup, GPS restoration, and ping never initiate it.
+- Rearming requires ≥5 minutes observed continuous valid phone-away state;
+  invalid/stale/poor-accuracy data breaks qualification. Named non-home zones
+  count as away. Require GPS source, accuracy ≤100m, last update ≤15 minutes.
+  This is a starting bound, not a validated phone delivery SLA. Sparse phone
+  updates may suppress legitimate arrivals; do not loosen it blindly.
+- Matching Tesla presence at arrival, or within 3 minutes, corroborates opening.
+  The person must be home, with a maximum 15s grace only for initial propagation
+  of the derived person state. Any subsequent person departure, disabled helper,
+  invalid phone or expired window discards the attempt. Every qualified home
+  arrival consumes rearming even if disabled or no vehicle. Ten-minute durable
+  lockout; pending windows/rearming are discarded on restart.
+- Require cover closed, motor off, helper enabled immediately before explicit
+  `cover.open_cover`; never toggle. Wi-Fi reconnects cannot create attempts.
+- **Residual false-open:** arriving on foot while your assigned Tesla is already
+  parked/awake can open the assigned closed door. This follows the approved
+  phone+vehicle policy. No vehicle-arrival guard was silently imposed, because
+  Tesla sleep/reconnect behavior makes it unreliable without real observation.
+- Shared engine manages independent per-door cycles. A trusted cycle starts at
+  an observed fully-open transition (HA open **and position 100**). Confirmed
+  closed clears it. Moving/partial/reversed transitions do not reset its clock.
+  Existing open with no trusted timestamp gets a held cycle, never a guessed age.
+- Alert once at 30 minutes even with auto-close disabled. Warning at 105 minutes
+  only when auto-close and all accepted closing/notification gates are active,
+  not cancelled/held. Close deadline is max(start+120m, warning+15m); scheduler
+  precision is 15s. If enabled late/re-enabled, send a fresh warning and full
+  15-minute grace; never close immediately. Changes to acceptance/notification
+  gates invalidate old warnings/deadlines and require fresh grace.
+- Restart or cover unknown/unavailable during a cycle preserves start/alerts/
+  cancellation but puts closing on hold **until confirmed closed starts a new
+  cycle**. Old notification buttons are invalidated. This is the selected safe
+  recovery policy, not an automatic offline-duration guess.
+- Close requires cover fully open (position 100), obstruction exactly off,
+  motor exactly off. Unknown/unavailable safety is unsafe. Scheduled close also
+  requires per-door auto-close, uncancelled/unheld cycle, notification/physical
+  acceptance and unattended-closing consent. Manual current-cycle Close now may
+  override cancellation but never safety or physical acceptance.
+- At most one close attempt per cycle, including an unsafe deadline rejection.
+  After 90s without confirmed closed, notify failure once if notifications are
+  enabled, then wait for manual intervention. A service failure also holds the
+  cycle. No recovery retry loop.
+- Obstruction is opener/RatGDO-reported photoelectric safety information. Motor
+  off is not occupancy. Neither detects every person, pet, vehicle or object.
+  A clear beam cannot prove the whole doorway is empty. Keep the opener's
+  physical safety/reversal mechanisms intact and supervised-test them safely.
+  **Unattended closing requires explicit user comfort/consent before enabling.**
+- Atomic HA Store persistence precedes notification/door effects, reducing
+  duplicate-command risk on restart. Alerts are at-most-once attempts, not
+  guaranteed delivery: a crash after saving before sending can omit an alert.
+  Successful notify service calls do not prove phone delivery. Warning service
+  failure blocks scheduled close; undetected push delivery failure remains risk.
+
+## Controls and normal operation
+
+1. To stop all physical automation: turn OFF
+   `input_boolean.garage_guard_commands_enabled` (or turn ON dry run).
+2. To disable one function: turn OFF `garage_south_auto_open` or
+   `garage_south_auto_close`; North has separate helpers.
+3. Cancel current closing: run `script.garage_south_cancel_cycle`, or press
+   **Do not close** on the current South warning. `sensor.garage_south_cycle`
+   exposes cancellation, trusted start, deadline, attempted/hold state.
+   Cancellation survives restart and clears only on confirmed closed.
+4. **Close now** is available only on a current warning, for its named door.
+   Action UUIDs encode door, cycle and random warning nonce. Old-cycle, wrong-door,
+   invalid nonce and unknown-source events are rejected. `authenticationRequired`
+   requests phone authentication for Close now where supported.
+5. Cancel acknowledgment targets only the requesting existing group device.
+   No service/recipient supplied by an event is accepted. `device_id` must match
+   the preverified group members; missing/changed platform payloads are rejected
+   until verified. This payload field is an **untested Companion assumption**.
+6. Per-door tags update/clear warnings on confirmed closed/control changes.
+   iOS clear/tag/action behavior must be verified on both iPhones and Styx iPad.
+7. All enable/acceptance helpers boot OFF; dry run boots ON. Review held cycles
+   after restart; manually close safely to clear them. Do not edit cycle Store
+   or fabricate a start timestamp to force recovery.
+
+## Rollout/acceptance checklist
+
+Completed: read-only discovery, protected backups, hostname config flow,
+Tesla tracker enabling/reload, new schemas, and 23 pure policy tests. An isolated
+in-memory instance using the installed HA Python also passed stub-only adapter
+checks for final command/safety gates, fully-open position, stale vehicle data,
+notification group/actions, North inactivity, and actual atomic HA Store
+save/load of cancellation/timestamps followed by restart hold. It never connects
+to a controller, door or notification service. This is not live HA acceptance.
+The tests use injected times and non-operational state snapshots—no two-hour wait.
+
+Still required, with separate explicit approval:
+
+1. One labeled notification test to **home_resident_devices** (both iPhones and
+   Styx iPad). Physical-command gate stays OFF. Verify both buttons, requesting
+   device payload, authentication and narrow acknowledgment. Do not inject fake
+   events claiming to prove device delivery. Test buttons without door I/O.
+2. Supervised South physical tests with user present and doorway clear: closed
+   → open, position 100/moving semantics, obstruction on/off/unavailable, explicit
+   close, reversal and no retries. Never operate unattended for testing.
+3. Observe real phone-away/rearming, each signal ordering and Model 3 disconnect/
+   sleep/wake/reconnect latency. Vehicle reconnect while person stays home must
+   not open. Phone with parked Tesla false-open risk must be accepted.
+4. Runtime restart while a non-operational test cycle is cancelled: persistence,
+   warning invalidation, boot gates, no doors/no notifications. Do not overwrite
+   real production cycle state just to test persistence.
+5. Only after explicit acceptance enable each automatic function. For timed
+   supervised tests temporarily shorten all timing fields consistently and use
+   matching warning text; restore production 180/300/600/1800/6300/7200/900/90s.
+   Production warning text promises 15 minutes and must not be used with shorter
+   grace without a clearly labeled test change.
+
+Full-site check currently cannot pass because of pre-existing unsupported
+TP-Link YAML and unreachable Landroid dependency. Do not bypass errors without
+documenting and isolating the garage validation; do not claim full-site validity.
+
+**Runtime load status:** new files are installed but Garage Guard has not been
+loaded into the running HA. Its supported restart service invokes the full-site
+check and rejected these pre-existing errors. HA stayed Ready with zero restarts.
+Do not force a pod restart to bypass the check. A decision about narrowly repairing
+those unrelated configuration problems is needed before normal loading.
+The YAML dashboard file is staged but not registered in Lovelace yet; registration
+requires either adding a targeted YAML dashboard config or supported storage-mode
+WebSocket registration after loading. No existing dashboard was overwritten.
+
+## North activation
+
+Keep `installed: false`, both North helpers OFF, and no cover/safety placeholders.
+After installation: verify controller MAC/DHCP identity `.104.51`, publish
+`ratgdo-north.home`, test runtime DNS, discover real ESPHome cover/obstruction/
+motor entities, and configure using the hostname via supported flow. Back up
+pfSense, add only HA `.60.224` → verified North host TCP/6053 before Automation
+deny, apply via REST supported apply endpoint, inspect loaded rule and test
+traffic. No OTA/web/mDNS or Tesla-facing pass unless separately needed.
+Confirm Model Y identity/IP from live DHCP/controller, test notifications and
+supervised hardware independently, then populate North's actual safety/cover
+fields and set installed true. Explicitly accept North functions separately.
+Never substitute South's entities.
+
+## Protected checkpoints and rollback
+
+Before integration changes: `/config/.garage-prechange-20261011T181615Z`, mode
+0700, copies mode 0600 of core YAML, automations, scripts, config-entry/entity
+registry snapshots. Registry snapshots are **backup only**, not live edit files.
+Follow-up `/config/.garage-prechange-20261011T181630Z` precedes Tesla enabling.
+Core/automation/script SHA-256:
+
+- configuration: `69b836fa828fa8e04bd927b3036219abe2c1dbd512e8c70bc73e9a426f34a387`
+- automations: `569196749c6ab806d6bdc2b0ea07af5bca7bc96ab2e001224048096c165e2509`
+- scripts: `3bb1490b796cf9f5d6976c269ddc2257ccba55ac06e0386b1f12e0be9a9948c5`
+
+Rollback narrowly: turn commands/notifications OFF and dry run ON, remove only
+Garage Guard package/custom-component/dashboard files after preserving copies,
+remove only its dashboard registration if installed, and use a supported HA
+restart/reload. Leave HA-managed cycle Store inert rather than manually editing
+`.storage`. Restore ESPHome host to `.104.50` through reconfigure if desired;
+disable only the two newly enabled Tesla trackers through entity registry API/UI.
+No pfSense mutation is part of this task, so no firewall rollback is necessary.
+Do not restore entire core/firewall/registry backups over unrelated user changes.

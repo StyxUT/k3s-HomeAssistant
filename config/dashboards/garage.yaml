@@ -1,0 +1,36 @@
+title: Garage safety
+views:
+  - title: Garage
+    path: garage
+    cards:
+      - type: markdown
+        content: >-
+          **Staged: automatic functions OFF.** Dry run prevents door commands
+          and resident notifications. Accept physical and notification tests
+          before changing the safety gates. North is not installed.
+      - type: entities
+        title: Global acceptance gates
+        show_header_toggle: false
+        entities:
+          - input_boolean.garage_guard_dry_run
+          - input_boolean.garage_guard_commands_enabled
+          - input_boolean.garage_guard_notifications_enabled
+          - input_boolean.garage_guard_unattended_accepted
+      - type: entities
+        title: South
+        show_header_toggle: false
+        entities:
+          - input_boolean.garage_south_auto_open
+          - input_boolean.garage_south_auto_close
+          - sensor.garage_south_cycle
+          - binary_sensor.garage_ratgdov2_5i_16308a_garage_south_obstruction
+          - binary_sensor.garage_ratgdov2_5i_16308a_garage_south_motor
+          - script.garage_south_cancel_cycle
+      - type: entities
+        title: North (inactive until installed and accepted)
+        show_header_toggle: false
+        entities:
+          - input_boolean.garage_north_auto_open
+          - input_boolean.garage_north_auto_close
+          - sensor.garage_north_cycle
+          - script.garage_north_cancel_cycle
