@@ -145,6 +145,22 @@ in an ESPHome dashboard or rebuilding firmware is a separate operation.
 
 ## Rollout/acceptance checklist
 
+**Bounded live scheduled-close and stale-cancel checks passed.** With operator
+present and explicit possible-close consent, actual labeled test warning was sent;
+operator left it untouched; HA closed the cycle under the temporary 60s grace
+path (no explicit cover command by test harness), and operator confirms full,
+normal closure. All test gates restored off/dry run on. This is not a production
+120m-duration validation or unattended acceptance.
+
+On next separately approved supervised cycle, sent a test-labeled StyxUT iPhone
+notification with the prior cycle's valid signed `Do not close` action. Real
+Companion event arrived with authenticated HA context; new active cycle remained
+unchanged/uncancelled/unattempted, no deadline; stale action rejected and no ack
+expected. Temporary capability record removed. This validates stale cancel on
+StyxUT device only; stale `Close now` not separately tested. At last read South
+open/100%, no warning/deadline; all gates off/dry run on. Temporary profile still
+loaded pending remaining approved tests and eventual production restore.
+
 Production restart verified: HA Ready/no Garage Guard setup errors; sensor shows
 production mode alert 1800s, warning 6300s, close 7200s, grace 900s. South closed
 0%, live/persisted cycles absent; North not installed. All command/notification/
