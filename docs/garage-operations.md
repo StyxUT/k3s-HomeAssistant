@@ -145,6 +145,17 @@ in an ESPHome dashboard or rebuilding firmware is a separate operation.
 
 ## Rollout/acceptance checklist
 
+Operator selected **South arrival auto-open only**. After production profile
+restart/validation, enabled command gate, disabled dry run, enabled South
+auto-open. Notifications and unattended consent remain off; South auto-close and
+both North functions remain off. South closed/no cycle, no pending arrival; phone
+and person home, Tesla tracker not_home immediately before activation. No door
+service call. Real phone+vehicle arrival still pending. Test only while present,
+doorway clear and physical control accessible. A qualifying phone return can open
+South if the Tesla is recently associated with the configured Wi-Fi, even if the
+car was already parked there. Disable South auto-open outside intentional tests
+if that behavior is not acceptable. Timed/unattended closing remains disabled.
+
 **StyxUT live current-cycle Close now passed:** after one prior action timed out
 to the scheduled fallback, a fresh separately approved supervised cycle was
 opened. Operator expanded the warning and tapped Close now within grace. HA
