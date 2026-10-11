@@ -145,6 +145,13 @@ in an ESPHome dashboard or rebuilding firmware is a separate operation.
 
 ## Rollout/acceptance checklist
 
+Per-recipient inert Do not close action transport verified on both iPhones:
+StyxUT `19:24:09Z`, Traci `19:34:23Z`. Both report only action/no device ID.
+Test token mapped each event to its intended recipient, and acknowledgment
+service calls succeeded only to that iPhone. Actual acknowledgment delivery/
+absence on other devices still needs operator confirmation. iPad action, Close
+now buttons and live production-handler/current-cycle cancellation remain untested.
+
 StyxUT iPhone Do not close was observed as a real remote action event, containing
 only `action` and authenticated user context, no device ID. This verifies action
 transport on that phone, not a real open-cycle cancellation. Replaced the invalid
