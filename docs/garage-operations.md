@@ -137,6 +137,19 @@ in an ESPHome dashboard or rebuilding firmware is a separate operation.
 
 ## Rollout/acceptance checklist
 
+Corrected notification follow-up: operator confirms normal tap opens Garage
+safety and both action choices were visible. Notification was dismissed before
+an action was selected. This validates reported navigation/button visibility,
+not device-by-device action payloads, cancellation or acknowledgment behavior.
+Resent inert test under standing notification approval for Do not close testing.
+
+Operator subsequently authorized as many follow-up notifications as needed for
+this testing/validation process, without broadening recipients. This supersedes
+the individual-send approval requirement below for the active validation only;
+door operation and enabling automatic functions still need separate approval.
+Corrected inert-button Garage-linked test is in progress, with all physical and
+automatic gates off. Device action payloads/navigation remain pending.
+
 Approved initial inert-button notification test: operator confirms receipt on
 all three existing group devices. Tapping the notification body opened the
 Front Door dashboard; the test had no explicit URL, so last-view navigation is
