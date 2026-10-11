@@ -145,6 +145,15 @@ in an ESPHome dashboard or rebuilding firmware is a separate operation.
 
 ## Rollout/acceptance checklist
 
+**Live cancelled-cycle restart persistence passed:** sensor and HA Store retain
+cancelled true, cycle `24ea3613b5e442a0b5c68e0211fb526d`, start
+`1791750310.992964`; attempted false/deadline null and conservative restart hold
+present. HA Ready/no garage errors, South open/100% motor off, all gates off/dry
+run on, no pending arrival, North inactive. No agent command during read-only
+verification. Physical movement during offline interval requires operator report;
+live notification-action cancellation still distinct from dashboard script test.
+Next approved supervised close will verify clearing cancellation/hold/cycle.
+
 Live dashboard cancellation verified saved before restart: South cycle
 `24ea3613b5e442a0b5c68e0211fb526d`, trusted start `1791750310.992964`, cancelled
 true in sensor and actual HA Store, attempted false; North remains no cycle.
