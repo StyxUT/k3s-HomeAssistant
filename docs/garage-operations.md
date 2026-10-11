@@ -145,6 +145,17 @@ in an ESPHome dashboard or rebuilding firmware is a separate operation.
 
 ## Rollout/acceptance checklist
 
+**StyxUT live current-cycle Close now passed:** after one prior action timed out
+to the scheduled fallback, a fresh separately approved supervised cycle was
+opened. Operator expanded the warning and tapped Close now within grace. HA
+observed authenticated current-cycle Close action; cycle marked attempted once;
+cover closed/0%, cycle cleared. Operator confirms normal full close. No direct
+cover command/retry from harness; all test/control/notification/consent gates
+restored off, dry run on. Traci action assumed by user, iPad action assumed and
+unobserved. Temporary accelerated profile still loaded. Physical reversal during
+motion is intentionally not attempted; real qualified phone+vehicle arrival
+remains pending. Restore production timings after supervised tests end.
+
 Close-now action test was **not completed**. After explicit approval, corrected
 runner armed gates, but operator did not activate notification action before its
 60s grace. No authenticated current-cycle Close now event was observed. The
