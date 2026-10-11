@@ -52,7 +52,7 @@ async def async_setup(hass, config):
     cfg = config[DOMAIN]
     group = next((n for n in config.get("notify", [])
                   if n.get("name") == "home_resident_devices" and n.get("platform") == "group"), None)
-    if (not group or sorted("notify." + s["service"] for s in group.get("services", []))
+    if (not group or sorted("notify." + s.get("action", s.get("service", "")) for s in group.get("services", []))
             != sorted(cfg["residents"].values())):
         _LOGGER.error("Garage recipient mapping must exactly match home_resident_devices")
         return False

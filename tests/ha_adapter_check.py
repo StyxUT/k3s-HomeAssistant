@@ -16,7 +16,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant import loader
 
 sys.path.insert(0, "/config")
-from custom_components.garage_guard import CONFIG_SCHEMA, Guard
+from custom_components.garage_guard import CONFIG_SCHEMA, Guard, async_setup
 from custom_components.garage_guard.engine import Engine, Signals, Timing
 
 
@@ -112,6 +112,23 @@ async def main():
         assert not calls
         await guard.sample_controller()
         assert not guard.vehicle_clients  # no controller entry -> fail closed, no request
+        # Exercise the real setup entry point, not only the Guard constructor.
+        # HA normalizes group services from legacy 'service' to 'action'.
+        from unittest.mock import AsyncMock, patch
+        from homeassistant.components.group.notify import PLATFORM_SCHEMA
+        raw_group = {"platform": "group", "name": "home_resident_devices", "services": [
+            {"service": service.split(".", 1)[1]} for service in cfg["residents"].values()]}
+        normalized = PLATFORM_SCHEMA(raw_group)
+        assert all("action" in s and "service" not in s for s in normalized["services"])
+        setup_cfg = {"garage_guard": cfg, "notify": [normalized]}
+        with patch("custom_components.garage_guard.discovery.async_load_platform", new=AsyncMock()):
+            assert await async_setup(hass, setup_cfg)
+        assert "garage_guard" in hass.data
+        assert hass.services.has_service("garage_guard", "cancel_cycle")
+        rejected_cfg = copy.deepcopy(setup_cfg)
+        rejected_cfg["notify"][0]["services"].pop()
+        assert not await async_setup(hass, rejected_cfg)
+        print("PASS: real component async_setup with installed HA normalized notify-group schema; recipient mismatch rejected")
         print("PASS: isolated installed-HA adapter, stub-only I/O, final safety gates, full-open position, stale presence, group/action payload, North inactivity, atomic Store reload/cancellation/restart hold")
         await hass.async_stop(force=True)
 

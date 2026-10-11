@@ -145,6 +145,17 @@ in an ESPHome dashboard or rebuilding firmware is a separate operation.
 
 ## Rollout/acceptance checklist
 
+Latest post-restart check: HA Ready, helpers off/dry run on, but Garage Guard
+setup failed with KeyError `service`. HA normalizes group notify entries to
+`action`. Fixed membership guard to accept normalized action or legacy service;
+no recipient expansion. Extended isolated HA tests invoke the real async_setup
+using HA's installed group schema and verify setup succeeds plus mismatched
+membership fails closed. Corrected source/runtime installed; another normal
+restart is required before live handler acceptance. This supersedes earlier
+successful-load status for the previous component revision.
+Operator confirms acknowledgment receipt on both iPhones. iPad remains assumed,
+not action-tested. No physical-door commands sent or automatic function enabled.
+
 Inert Close now action transport also verified on both iPhones: Traci at
 `19:45:13Z`, StyxUT at `19:45:14Z`; narrow acknowledgment service calls succeeded
 only to mapped device. Thus both test button transports have been observed on
