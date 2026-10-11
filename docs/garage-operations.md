@@ -145,6 +145,16 @@ in an ESPHome dashboard or rebuilding firmware is a separate operation.
 
 ## Rollout/acceptance checklist
 
+**Current live status after corrected restart:** component loaded, both cycle
+sensors available, no garage setup errors, runtime source hash matches tested
+revision. All controls/gates off/dry run on. South closed/position 0, obstruction
+off, motor off, no active cycle/pending arrival; North not installed. Persistent
+Store empty cycles verified. Core config/automation/script hashes unchanged.
+24 policy tests pass again. This supersedes the preceding startup-failure note;
+actual cycle/button handling, door/safety behavior and away/vehicle latency still
+need acceptance. Next physical test is one separately approved supervised South
+open, never unattended; closing/safety tests will be separately coordinated.
+
 Latest post-restart check: HA Ready, helpers off/dry run on, but Garage Guard
 setup failed with KeyError `service`. HA normalizes group notify entries to
 `action`. Fixed membership guard to accept normalized action or legacy service;
