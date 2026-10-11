@@ -145,6 +145,13 @@ in an ESPHome dashboard or rebuilding firmware is a separate operation.
 
 ## Rollout/acceptance checklist
 
+Operator confirms second closing normally/completely. Live dashboard cancellation
+→ restart with original cycle/timestamp/cancellation → supervised confirmed close
+→ persistent reset is accepted. South closed/all automatic gates off/dry run on,
+North inactive. Accelerated actual warning/GG2 actions/scheduled closing, actual
+phone+vehicle arrivals, reversal/failed-close and unattended consent remain pending;
+iPad action behavior assumed, not observed. No additional door operation implied.
+
 Cancelled-cycle close/reset verified: after separate supervised close approval,
 one explicit command produced closing/motor on then closed/0% motor off. Sensor
 no active cycle, persistent South cycle null: timestamp/cancellation/restart hold
