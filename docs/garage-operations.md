@@ -145,6 +145,16 @@ in an ESPHome dashboard or rebuilding firmware is a separate operation.
 
 ## Rollout/acceptance checklist
 
+Production restart verified: HA Ready/no Garage Guard setup errors; sensor shows
+production mode alert 1800s, warning 6300s, close 7200s, grace 900s. South closed
+0%, live/persisted cycles absent; North not installed. All command/notification/
+consent/auto-open/auto-close gates off, dry run on, no arrival pending. Supervised
+timing profile stage complete; no automatic function enabled. Remaining unverified:
+Traci iPhone live current-cycle cancel/ack, stale live actions, Close now,
+uncancelled scheduled close/failed-close/reversal, real qualified arrival/recovery,
+unattended consent. iPad assumed, not observed. Do not infer acceptance from tests
+or another member's action.
+
 After operator-confirmed normal supervised close, production timing package
 restored atomically from protected checkpoint and schema-validated: 30m alert,
 105m warning, 120m close and 15m grace. Active supervised overlay also preserved
