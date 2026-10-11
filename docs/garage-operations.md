@@ -145,6 +145,18 @@ in an ESPHome dashboard or rebuilding firmware is a separate operation.
 
 ## Rollout/acceptance checklist
 
+Live dashboard cancellation verified saved before restart: South cycle
+`24ea3613b5e442a0b5c68e0211fb526d`, trusted start `1791750310.992964`, cancelled
+true in sensor and actual HA Store, attempted false; North remains no cycle.
+South script triggered at `20:26:30Z`. All gates off/dry run on. Waiting manual
+restart to verify same timestamp/cycle/cancellation and restart hold, no movement.
+
+Second approved supervised South open for live cancellation persistence reached
+open/100%, motor off/obstruction off, trusted cycle start `1791750310.992964`.
+All gates off/dry run on. Awaiting operator dashboard cancellation, saved-state
+verification and manual restart to prove actual cancelled-cycle recovery. No close
+or additional automatic/physical permission inferred from this open approval.
+
 Operator confirms South's first supervised close fully/normal. Basic approved
 explicit opening/closing, stationary beam polarity/reporting and closed-cycle
 reset now observed and accepted. All automatic gates remain off/dry run on;
