@@ -171,14 +171,25 @@ Full-site check currently cannot pass because of pre-existing unsupported
 TP-Link YAML and unreachable Landroid dependency. Do not bypass errors without
 documenting and isolating the garage validation; do not claim full-site validity.
 
-**Runtime load status:** new files are installed but Garage Guard has not been
-loaded into the running HA. Its supported restart service invokes the full-site
-check and rejected these pre-existing errors. HA stayed Ready with zero restarts.
-Do not force a pod restart to bypass the check. A decision about narrowly repairing
-those unrelated configuration problems is needed before normal loading.
-The YAML dashboard file is staged but not registered in Lovelace yet; registration
-requires either adding a targeted YAML dashboard config or supported storage-mode
-WebSocket registration after loading. No existing dashboard was overwritten.
+**Runtime load status — verified after operator manual restart:** Garage Guard
+and its sensors/helpers/cancellation service are loaded. HA is Ready on worker-04.
+All per-door automatic controls and acceptance gates are off; dry run is on.
+South cover is confirmed closed, no cycle or pending arrival; North reports not
+installed. The actual cycle Store exists and contains no active cycles. Existing
+core YAML/automation/script hashes still match the pre-change checkpoint.
+This confirms loading and boot-safe state, not physical/notification acceptance.
+Unrelated Landroid/startup/HomeKit/Wemo errors remain; full-site validity is not
+claimed. NAS-presented mode bits for the cycle Store report 0777 despite HA's
+private Store option; do not treat that option as verified filesystem isolation.
+The Store contains timing/cycle data and warning capability nonces, not passwords.
+NAS ACL effectiveness for this runtime file has not been verified; retain trusted
+HA/NAS administration and do not expose `.storage` over a share or web route.
+
+Registered an admin-only **Garage safety** sidebar dashboard at `/garage-safety`
+through supported Lovelace WebSocket APIs; config readback matches
+`config/dashboards/garage.yaml`. No existing dashboard was overwritten. Protected
+dashboard inventory backup: `/config/.garage-dashboard-20261011T190943Z/`, mode
+0700 with inventory file 0600. Browser rendering still needs operator acceptance.
 
 ## North activation
 
