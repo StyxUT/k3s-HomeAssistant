@@ -145,6 +145,18 @@ in an ESPHome dashboard or rebuilding firmware is a separate operation.
 
 ## Rollout/acceptance checklist
 
+**StyxUT iPhone live warning cancellation passed:** separately approved bounded
+test temporarily armed South warning/possible close only. Actual warning at
+`1791752355.047205` gave full 60s grace; cycle
+`121ca96baaa841b3a83ddcfa53cf1fb5` cancelled before deadline, deadline cleared,
+attempted false in live sensor and Store. Observed beyond original deadline with
+South open/100%, no attempt/errors. Operator confirms notification Do not close
+tap and acknowledgment on StyxUT iPhone. All test/automatic/consent gates restored
+off/dry run on; arrival opening and North never enabled. Temporary accelerated
+profile remains loaded; production restore pending. Traci live-warning action,
+stale live tokens, Close now and uncancelled scheduled close still separate;
+iPad action behavior assumed, not observed. No additional movement authorized.
+
 Temporary supervised profile staged while South closed/all cycles absent and
 all gates off/dry run on: alert 30s, warning 60s, close 120s, grace 60s; other
 timings unchanged. Protected production checkpoint:
