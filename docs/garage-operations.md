@@ -145,6 +145,16 @@ in an ESPHome dashboard or rebuilding firmware is a separate operation.
 
 ## Rollout/acceptance checklist
 
+After operator-confirmed normal supervised close, production timing package
+restored atomically from protected checkpoint and schema-validated: 30m alert,
+105m warning, 120m close and 15m grace. Active supervised overlay also preserved
+under the protected checkpoint directory. Runtime package hash matches protected
+production copy. HA restart still required to load production thresholds; verify
+sensor attributes after restart. No cycle/helper/door change from restore; gates
+remain off/dry run on. Traci warning action, stale token, Close now, uncancelled
+scheduled close and arrival remain unverified; iPad unobserved. No activation
+consent inferred.
+
 **StyxUT iPhone live warning cancellation passed:** separately approved bounded
 test temporarily armed South warning/possible close only. Actual warning at
 `1791752355.047205` gave full 60s grace; cycle
