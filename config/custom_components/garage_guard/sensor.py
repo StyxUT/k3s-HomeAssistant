@@ -43,6 +43,11 @@ class GarageCycle(SensorEntity):
             "arrival_pending": self.guard.engine.arrivals[self.door].pending_until is not None,
             "vehicle_corroborated": s.vehicle,
             "phone_trustworthy": s.phone_valid,
+            "supervised_test": self.guard.cfg.get("supervised_test", False),
+            "alert_seconds": self.guard.engine.timing.alert,
+            "warning_seconds": self.guard.engine.timing.warning,
+            "close_seconds": self.guard.engine.timing.close,
+            "warning_grace_seconds": self.guard.engine.timing.grace,
         }
 
     async def async_added_to_hass(self):

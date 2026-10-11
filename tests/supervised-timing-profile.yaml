@@ -1,0 +1,14 @@
+# Temporary runtime overlay only. Canonical package keeps production thresholds.
+# Apply only while doors confirmed closed, no cycles and all controls OFF.
+# Never load this profile without an operator present for subsequent testing.
+# Every helper boots OFF; no test command authorized merely by loading profile.
+supervised_test: true
+timing:
+  arrival: 180
+  away: 300
+  lockout: 600
+  alert: 30
+  warning: 60
+  close: 120
+  grace: 60
+  close_result: 90

@@ -41,6 +41,7 @@ CONFIG_SCHEMA = vol.Schema({
         vol.Optional("vehicle_max_age", default=60): vol.All(vol.Coerce(int), vol.Range(min=1, max=60)),
         vol.Optional("phone_max_age", default=900): cv.positive_int,
         vol.Optional("phone_max_accuracy", default=100): cv.positive_int,
+        vol.Optional("supervised_test", default=False): cv.boolean,
         vol.Required("timing"): vol.Schema({vol.Required(k): cv.positive_int for k in Timing.__dataclass_fields__}),
         vol.Required("residents"): {cv.string: vol.All(cv.string, vol.Match(r"^notify\.mobile_app_"))},
         vol.Required("doors"): {vol.In(["south", "north"]): DOOR_SCHEMA},
@@ -61,6 +62,9 @@ async def async_setup(hass, config):
             _LOGGER.error("Installed door requires verified cover, motor and obstruction entities")
             return False
     timing = Timing(**cfg["timing"])
+    if not cfg["supervised_test"] and timing != Timing():
+        _LOGGER.error("Non-production garage timings require explicit supervised_test profile")
+        return False
     if not (timing.warning < timing.close and timing.grace >= timing.close - timing.warning):
         _LOGGER.error("Warning/close timings must provide the full warning grace")
         return False
@@ -279,8 +283,11 @@ class Guard:
         service = recipient or "notify.home_resident_devices"
         if recipient and recipient not in self.cfg["residents"].values():
             return
+        title = self.cfg["doors"][door]["label"] + " garage door"
+        if self.cfg.get("supervised_test"):
+            title = "SUPERVISED TEST — " + title
         await self.hass.services.async_call("notify", service.split(".", 1)[1], {
-            "title": self.cfg["doors"][door]["label"] + " garage door",
+            "title": title,
             "message": message, "data": {
                 "url": "/garage-safety/garage",
                 "clickAction": "/garage-safety/garage",
@@ -317,13 +324,21 @@ class Guard:
                     await self.hass.services.async_call("cover", kind + "_cover",
                         {"entity_id": d["cover"]}, blocking=True)
                 elif kind == "alert":
-                    await self.notify(door, f"{d['label']} garage door has been open for more than 30 minutes.",
+                    message = f"{d['label']} garage door has been open for more than 30 minutes."
+                    if self.cfg.get("supervised_test"):
+                        message = f"SUPERVISED TEST: {d['label']} garage door has been open for {self.engine.timing.alert} seconds."
+                    await self.notify(door, message,
                                       {"tag": "garage-" + door + "-alert"})
                 elif kind == "warning":
                     # Exact pre-existing group members, unique signed actions
                     # per device. Do not include the underlying nonce itself.
+                    message = f"{d['label']} garage door will be closed by Home Assistant in 15 minutes."
+                    if self.cfg.get("supervised_test"):
+                        message = (f"SUPERVISED TEST: {d['label']} garage door is scheduled to close "
+                                   f"in {self.engine.timing.grace} seconds. Do not close cancels this cycle. "
+                                   "Keep the doorway clear; operator must remain present.")
                     for device, recipient in self.cfg["residents"].items():
-                        await self.notify(door, f"{d['label']} garage door will be closed by Home Assistant in 15 minutes.",
+                        await self.notify(door, message,
                             {"tag": "garage-" + door + "-warning", "actions": [
                                 {"action": action_id(door, effect["cycle"], effect["nonce"], "close", device),
                                  "title": "Close now", "authenticationRequired": True},

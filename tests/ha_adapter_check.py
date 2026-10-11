@@ -107,6 +107,14 @@ async def main():
         assert payload["data"]["clickAction"] == "/garage-safety/garage"
         assert all(a["action"].startswith("GG2:south:" + c["id"]) for a in payload["data"]["actions"])
         calls.clear()
+        guard.cfg["supervised_test"] = True
+        e.timing = Timing(alert=30, warning=60, close=120, grace=60)
+        await guard.effects([{"door": "south", "kind": "warning", "cycle": c["id"], "nonce": "test"}])
+        assert all(call[2]["title"].startswith("SUPERVISED TEST") for call in calls)
+        assert all("60 seconds" in call[2]["message"] and "15 minutes" not in call[2]["message"] for call in calls)
+        guard.cfg["supervised_test"] = False
+        e.timing = Timing()
+        calls.clear()
         await guard.effects([{"door": "south", "kind": "ack", "message": "test",
                               "recipient": "notify.unapproved_phone"}])
         assert not calls
@@ -128,6 +136,12 @@ async def main():
         rejected_cfg = copy.deepcopy(setup_cfg)
         rejected_cfg["notify"][0]["services"].pop()
         assert not await async_setup(hass, rejected_cfg)
+        short_cfg = copy.deepcopy(setup_cfg)
+        short_cfg["garage_guard"]["timing"].update(alert=30, warning=60, close=120, grace=60)
+        assert not await async_setup(hass, short_cfg)
+        short_cfg["garage_guard"]["supervised_test"] = True
+        with patch("custom_components.garage_guard.discovery.async_load_platform", new=AsyncMock()):
+            assert await async_setup(hass, short_cfg)
         print("PASS: real component async_setup with installed HA normalized notify-group schema; recipient mismatch rejected")
         print("PASS: isolated installed-HA adapter, stub-only I/O, final safety gates, full-open position, stale presence, group/action payload, North inactivity, atomic Store reload/cancellation/restart hold")
         await hass.async_stop(force=True)

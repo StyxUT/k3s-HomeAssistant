@@ -222,6 +222,26 @@ class GaragePolicyTests(unittest.TestCase):
         self.e.cover_event("south", "opening", "open", 8001)
         self.assertIsNone(actions.resolve_action(token, self.e.state, residents))
 
+    def test_short_supervised_profile_uses_real_cycle_and_grace(self):
+        self.e = Engine(["south", "north"], timing=Timing(alert=30, warning=60, close=120, grace=60))
+        c = self.cycle()
+        self.assertEqual([x["kind"] for x in self.e.tick("south", self.s, 1030)], ["alert"])
+        self.assertEqual([x["kind"] for x in self.e.tick("south", self.s, 1060)], ["warning"])
+        self.assertEqual(c["deadline"], 1120)
+        self.assertEqual(self.e.tick("south", self.s, 1119), [])
+        self.assertEqual([x["kind"] for x in self.e.tick("south", self.s, 1120)], ["close"])
+
+    def test_short_supervised_profile_cancellation_blocks_deadline(self):
+        self.e = Engine(["south", "north"], timing=Timing(alert=30, warning=60, close=120, grace=60))
+        c = self.cycle()
+        self.e.tick("south", self.s, 1060)
+        residents = {"iphone": "notify.iphone"}
+        token = actions.action_id("south", c["id"], c["action_nonce"], "cancel", "iphone")
+        door, cycle, nonce, verb, device = actions.resolve_action(token, self.e.state, residents)
+        self.assertEqual(self.e.action(door, cycle, nonce, verb, self.s, 1061)[0]["kind"], "ack")
+        self.assertTrue(c["cancelled"])
+        self.assertEqual(self.e.tick("south", self.s, 1120), [])
+
 
 if __name__ == "__main__":
     unittest.main()

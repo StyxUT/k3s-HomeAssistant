@@ -145,6 +145,17 @@ in an ESPHome dashboard or rebuilding firmware is a separate operation.
 
 ## Rollout/acceptance checklist
 
+Temporary supervised profile staged while South closed/all cycles absent and
+all gates off/dry run on: alert 30s, warning 60s, close 120s, grace 60s; other
+timings unchanged. Protected production checkpoint:
+`/config/.garage-timing-test-20261011T204455Z/garage_guard-production.yaml`.
+Canonical package retains production timings. Manual restart required; loading
+profile does not authorize door movement or arming. Restore production package
+and verify loaded thresholds before production activation. Explicit supervised_test
+gate rejects other timings without opt-in; messages clearly labeled, sensor
+attributes expose profile/timings. 26 policy and installed-HA isolated adapter
+tests passed; live warning/action/scheduled-close acceptance still pending.
+
 Operator confirms second closing normally/completely. Live dashboard cancellation
 → restart with original cycle/timestamp/cancellation → supervised confirmed close
 → persistent reset is accepted. South closed/all automatic gates off/dry run on,
