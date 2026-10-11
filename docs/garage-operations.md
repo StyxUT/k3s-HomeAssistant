@@ -137,6 +137,18 @@ in an ESPHome dashboard or rebuilding firmware is a separate operation.
 
 ## Rollout/acceptance checklist
 
+Approved initial inert-button notification test: operator confirms receipt on
+all three existing group devices. Tapping the notification body opened the
+Front Door dashboard; the test had no explicit URL, so last-view navigation is
+possible, not proven. No button action event was observed at that point.
+Added documented iOS `url` and Android `clickAction` to
+`/garage-safety/garage` in notification source and future test payloads.
+The production source change requires normal HA restart before taking effect;
+no automatic restart or additional notification is authorized by this result.
+Action buttons are revealed by pressing/holding an iOS alert; tapping its body
+only navigates. Button delivery/payload/acknowledgment and corrected tap URL
+remain unverified. A second notification needs separate approval.
+
 Completed: read-only discovery, protected backups, hostname config flow,
 Tesla tracker enabling/reload, new schemas, and 23 pure policy tests. An isolated
 in-memory instance using the installed HA Python also passed stub-only adapter

@@ -276,7 +276,11 @@ class Guard:
             return
         await self.hass.services.async_call("notify", service.split(".", 1)[1], {
             "title": self.cfg["doors"][door]["label"] + " garage door",
-            "message": message, "data": data or {},
+            "message": message, "data": {
+                "url": "/garage-safety/garage",
+                "clickAction": "/garage-safety/garage",
+                **(data or {}),
+            },
         }, blocking=True)
 
     async def effects(self, effects):

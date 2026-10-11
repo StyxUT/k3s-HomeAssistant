@@ -101,6 +101,8 @@ async def main():
         domain, service, payload = calls[-1]
         assert (domain, service) == ("notify", "home_resident_devices")
         assert len(payload["data"]["actions"]) == 2
+        assert payload["data"]["url"] == "/garage-safety/garage"
+        assert payload["data"]["clickAction"] == "/garage-safety/garage"
         assert all(a["action"].startswith("GG1:south:" + c["id"]) for a in payload["data"]["actions"])
         calls.clear()
         await guard.effects([{"door": "south", "kind": "ack", "message": "test",
