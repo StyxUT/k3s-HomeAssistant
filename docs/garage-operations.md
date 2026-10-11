@@ -145,6 +145,16 @@ in an ESPHome dashboard or rebuilding firmware is a separate operation.
 
 ## Rollout/acceptance checklist
 
+Close-now action test was **not completed**. After explicit approval, corrected
+runner armed gates, but operator did not activate notification action before its
+60s grace. No authenticated current-cycle Close now event was observed. The
+already-approved single scheduled fallback attempt proceeded; HA reported
+closing→closed/0%, cycle reset, and operator confirms normal full closure. All
+test gates restored off/dry run on; no retry. Count scheduled fallback as observed,
+not Close now button. Temp profile still loaded; South closed/no cycle. A retry
+needs fresh supervised open/notification and operator coordination; expand the
+notification promptly. Production profile restoration pending.
+
 **Bounded live scheduled-close and stale-cancel checks passed.** With operator
 present and explicit possible-close consent, actual labeled test warning was sent;
 operator left it untouched; HA closed the cycle under the temporary 60s grace
