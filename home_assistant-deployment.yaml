@@ -40,7 +40,9 @@ spec:
       containers:
         - name: homeassistant
           imagePullPolicy: "IfNotPresent"
-          image: 192.168.50.222:32050/homeassistant/home-assistant@sha256:6eb9a63721f7d30b338339f1e5551852aaa896383c6e1b411830c0b4d1f60987
+          # Home Assistant 2026.12.3; promoted 2026-12-22 from docker.io/homeassistant/home-assistant.
+          # Upstream index: sha256:fa89e5dd48140095bf5294949a4c8fdf5fd1bcf25bd2ef5b94638a68a140bbae
+          image: 192.168.50.222:32050/homeassistant/home-assistant@sha256:0dd135c04657a1c5d237380a1ff182bf0ed2f49092996280ddf99462f4642f3b
           ports:
           - name: http
             containerPort: 8123
