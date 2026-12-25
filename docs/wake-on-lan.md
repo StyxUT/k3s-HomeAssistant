@@ -11,19 +11,22 @@ a unicast UDP/9 packet to `192.168.0.13`; a subnet broadcast from Services
 would not cross VLANs. Its API accepts requests only from Home Assistant
 (`192.168.60.224/32`) and the configured Arch MAC.
 
-## Required network policy
+## Network policy and verification
 
-The configuration is not operational until pfSense permits the narrowly scoped
-flows described in `/var/Projects/k3s-WoL/README.md`:
+The narrowly scoped pfSense rules are applied and documented in
+`/var/Projects/k3s-WoL/README.md` and the network firewall matrix. After the
+rules were applied, HA's read-only `/healthz` request returned 204, and a POST
+with the configured MAC returned 204. pfSense counters confirmed the HA-to-API
+TCP pass and worker-03-to-Arch UDP/9 pass. Arch remained reachable. The packet
+was sent while Arch was online; no powered-off wake cycle was performed.
 
-- Home Assistant → worker-03, TCP/30880.
-- worker-03 → Arch, UDP/9.
-
-A read-only `/healthz` request from Home Assistant timed out after deployment,
-so the first rule was not passing at that check. A successful WoL packet sent
-by pfSense proves Arch's NIC can wake; it does not prove that the two separate
-HA/worker-03 paths are allowed. Inspect the existing DHCP/ARP state before
-adding static ARP; none was changed as part of this update.
+The DHCP mapping already matches Arch's `.13` address and current MAC, but its
+static-ARP option is off. DHCP apply status was already pending before this
+change, so no DHCP configuration was applied to avoid including unrelated
+pending changes. The test used the live dynamic ARP entry. Once the existing
+DHCP pending state is reviewed/applied separately, enable static ARP on that
+existing mapping to avoid depending on a recent ARP entry for long-sleep wake.
+Do not enable subnet-directed broadcasts.
 
 ## Reload and rollback
 
